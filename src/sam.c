@@ -69,7 +69,6 @@ int GetBufferLength() {
 void Init();
 int Parser1();
 void Parser2();
-int SAMMain();
 void CopyStress();
 void SetPhonemeLength();
 void AdjustLengths();
