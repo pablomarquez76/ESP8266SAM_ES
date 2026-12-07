@@ -17,7 +17,7 @@ class AudioOutputInternalDAC : public AudioOutput {
     }
 
     dac_continuous_config_t dac_config = {
-      .chan_mask = channels == 2 ? DAC_CHANNEL_MASK_ALL : DAC_CHANNEL_MASK_CH0,
+      .chan_mask = (dac_channel_mask_t)(channels == 2 ? DAC_CHANNEL_MASK_ALL : DAC_CHANNEL_MASK_CH0),
       .desc_num = 2,  // we dont need more
       .buf_size = (size_t)buffer_sz,
       .freq_hz = hertz,
