@@ -76,7 +76,6 @@ void decirTexto(const String &s) {
   char texto[MAX_TEXTO];
   ESP8266SAM_ES sam;
   size_t inicio = 0, largo = s.length();
-  Serial.println(s);
   while (inicio < largo) {
     size_t fin = largo;
     if (largo - inicio >= MAX_TEXTO) {
