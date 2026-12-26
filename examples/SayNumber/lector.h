@@ -50,7 +50,7 @@ static void cantidad(String &s, uint32_t n) {
   if (n >= 1000000) {
     uint32_t millones = n / 1000000;
     cantidad(s, millones);
-    agregar(s, millones == 1 ? "millón" : "millónes");
+    agregar(s, millones == 1 ? "millón" : "millones");
     n %= 1000000;
   }
   if (n >= 1000) {
