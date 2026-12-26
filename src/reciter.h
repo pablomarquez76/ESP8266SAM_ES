@@ -82,7 +82,7 @@ static int posicionAcento(const char* p) {
 // fonema: buffer de salida de tamaño max. Siempre queda terminado en 0.
 // Devuelve false si el texto no entró completo.
 bool textoAFonemas(const char* txt, char* fonema) {
-	static const size_t max = 256;
+  static const size_t max = 256;
   static const char* const VOCAL_TILDE[] = {"AA4", "EH4", "IY4", "OH4", "UW4"};
   static const char* const DIGITO[] = {
     nullptr, "UW4NOH ", "DHOH4S ", "TTREH4S ", "KUWAA4TTROH ",
