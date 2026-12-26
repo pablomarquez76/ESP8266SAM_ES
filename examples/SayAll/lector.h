@@ -126,7 +126,6 @@ static const char *numeroALetras(String &s, const char *p) {
 void decirTexto(const char *s) {
   if (!out) return;
   static ESP8266SAM_ES sam;
-  Serial.println(s);
 
   char trozo[MAX_TEXTO];
   size_t resto = strlen(s);
