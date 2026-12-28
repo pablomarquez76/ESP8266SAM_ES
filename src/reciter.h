@@ -13,7 +13,6 @@
   GNU General Public License for more details.
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
-
 */
 #pragma once
 #include <stdint.h>
@@ -23,10 +22,18 @@
 // 0 AR (Argentina y Uruguay)  1 ES (España)  2 OT (otros)
 uint8_t regionN = 0;
 
-static inline char mayus(char c) { return (c >= 'a' && c <= 'z') ? c - 32 : c; }
-static inline bool esFuerte(char c) { return c == 'A' || c == 'E' || c == 'O'; }
-static inline bool esVocal(char c) { return esFuerte(c) || c == 'I' || c == 'U'; }
-static inline bool finPalabra(char c) { return c == 0 || strchr(" -,;.?!\r\n", c) != nullptr; }
+static inline char mayus(char c) {
+  return (c >= 'a' && c <= 'z') ? c - 32 : c;
+}
+static inline bool esFuerte(char c) {
+  return c == 'A' || c == 'E' || c == 'O';
+}
+static inline bool esVocal(char c) {
+  return esFuerte(c) || c == 'I' || c == 'U';
+}
+static inline bool finPalabra(char c) {
+  return c == 0 || strchr(" -,;.?!\r\n", c) != nullptr;
+}
 
 // Segundo byte UTF-8 (después de 0xC3): índice 0..4 para Á É Í Ó Ú, o -1
 static int tilde(uint8_t c) {
@@ -36,7 +43,7 @@ static int tilde(uint8_t c) {
     case 0xAD: return 2;
     case 0xB3: return 3;
     case 0xBA: return 4;
-    default:   return -1;
+    default: return -1;
   }
 }
 
@@ -66,7 +73,7 @@ static int posicionAcento(const char* p) {
         ant = ult;
         ult = i;
         tieneFuerte = fuerte;
-      } else if (fuerte || !tieneFuerte) {         // diptongo
+      } else if (fuerte || !tieneFuerte) {  // diptongo
         ult = i;
         tieneFuerte = fuerte;
       }
@@ -79,17 +86,67 @@ static int posicionAcento(const char* p) {
   return (ultimo == 'N' || ultimo == 'S' || esVocal(ultimo)) ? ant : ult;
 }
 
+// Reemplaza cada letra aislada (entre separadores) por su nombre.
+// Devuelve false si el texto expandido no entró completo.
+static bool expandirLetras(const char* txt, char* out, size_t max) {
+  // A..Z. nullptr = se deja igual (A, E, O, U ya suenan bien; Y se trata aparte)
+  static const char* const NOMBRE[26] = {
+    nullptr, "bé", "cé", "dé", nullptr, "efe", "gé", "hache", "í", "jota",
+    "ká", "ele", "eme", "ene", nullptr, "pé", "cú", "erre", "ese", "té",
+    nullptr, "vé", "doble vé", "equis", nullptr, "zeta"
+  };
+
+  size_t n = 0;
+  for (size_t i = 0; txt[i];) {
+    const char c = mayus(txt[i]);
+    const uint8_t b = txt[i + 1];
+    const bool esEnie = (uint8_t)c == 0xC3 && (b | 0x20) == 0xB1;
+    const size_t largo = esEnie ? 2 : 1;  // la ñ ocupa 2 bytes
+    const bool aislada = (i == 0 || finPalabra(txt[i - 1])) && finPalabra(txt[i + largo]);
+    const char* nombre = nullptr;
+
+    if (aislada && esEnie) nombre = "eñe";
+    else if (aislada && c >= 'A' && c <= 'Z') {
+      nombre = NOMBRE[c - 'A'];
+      if (c == 'V' && regionN == 1) nombre = "uve";
+      if (c == 'W' && regionN == 1) nombre = "uve doble";
+      if (c == 'Y') {
+        // Seguida de otra palabra es la conjunción ("vos y yo").
+        // Se deletrea si no le sigue ninguna ("la y", "x, y, z").
+        size_t j = i + 1;
+        while (txt[j] == ' ') j++;
+        if (finPalabra(txt[j])) nombre = "i griega";
+      }
+    }
+
+    const char* origen = nombre ? nombre : txt + i;
+    const size_t len = nombre ? strlen(nombre) : largo;
+    if (n + len >= max) {
+      out[n] = 0;
+      return false;
+    }
+    memcpy(out + n, origen, len);
+    n += len;
+    i += largo;
+  }
+  out[n] = 0;
+  return true;
+}
+
 // fonema: buffer de salida de tamaño max. Siempre queda terminado en 0.
 // Devuelve false si el texto no entró completo.
 bool textoAFonemas(const char* txt, char* fonema) {
   static const size_t max = 256;
-  static const char* const VOCAL_TILDE[] = {"AA4", "EH4", "IY4", "OH4", "UW4"};
+  static const char* const VOCAL_TILDE[] = { "AA4", "EH4", "IY4", "OH4", "UW4" };
   static const char* const DIGITO[] = {
     nullptr, "UW4NOH ", "DHOH4S ", "TTREH4S ", "KUWAA4TTROH ",
     nullptr, "SEH4IYS ", "SIYEH4TTEH ", "OH4CHOH ", "NUWEH4VEH "
   };
 
   if (max == 0) return false;
+  char expandido[256];
+  const bool completo = expandirLetras(txt, expandido, sizeof(expandido));
+  txt = expandido;
   size_t n = 0;
   bool entra = true;
   auto poner = [&](const char* s) {
@@ -131,12 +188,22 @@ bool textoAFonemas(const char* txt, char* fonema) {
       case 'J': poner("/H"); break;
       case 'Z': poner(seseo); break;
 
-      case 'B': case 'F': case 'K': case 'M': case 'P': case 'V': case 'W':
-      case '-': case ',': case '.': case '?': {
-        const char s[] = {c, 0};
-        poner(s);
-        break;
-      }
+      case 'B':
+      case 'F':
+      case 'K':
+      case 'M':
+      case 'P':
+      case 'V':
+      case 'W':
+      case '-':
+      case ',':
+      case '.':
+      case '?':
+        {
+          const char s[] = { c, 0 };
+          poner(s);
+          break;
+        }
 
       case ' ': poner(sig == 'R' ? " R" : " "); break;
       case 'S': poner(sig == 'R' ? "SR" : "S"); break;
@@ -144,14 +211,18 @@ bool textoAFonemas(const char* txt, char* fonema) {
       case 'R': poner(i == 0 ? "RR" : "R"); break;
 
       case 'L':
-        if (sig == 'L') { poner(yeismo); i++; }
-        else poner(sig == 'R' ? "LR" : "L");
+        if (sig == 'L') {
+          poner(yeismo);
+          i++;
+        } else poner(sig == 'R' ? "LR" : "L");
         break;
 
       case 'C':
         if (sigueEI(txt + i + 1)) poner(seseo);
-        else if (sig == 'H') { poner("CH"); i++; }
-        else poner("K");
+        else if (sig == 'H') {
+          poner("CH");
+          i++;
+        } else poner("K");
         break;
 
       case 'G':
@@ -172,28 +243,43 @@ bool textoAFonemas(const char* txt, char* fonema) {
         else poner("IY");
         break;
 
-      case ';': case '!': poner("."); break;
-      case '\r': case '\n': poner(" "); break;
+      case ';':
+      case '!': poner("."); break;
+      case '\r':
+      case '\n': poner(" "); break;
 
-      case '0': poner(seseo); poner("EH4ROH "); break;
-      case '5': poner(seseo); poner("IY4NKOH "); break;
-      case '1': case '2': case '3': case '4': case '6':
-      case '7': case '8': case '9': poner(DIGITO[c - '0']); break;
-
-      case '\xC3': {
-        const uint8_t b = txt[i + 1];
-        if (!b) break;  // UTF-8 cortado
-        const int t = tilde(b);
-        if (t >= 0) poner(VOCAL_TILDE[t]);
-        else if ((b | 0x20) == 0xB1) poner("NIY");  // Ñ
-        else if ((b | 0x20) == 0xBC) poner("UW");   // Ü
-        i++;
+      case '0':
+        poner(seseo);
+        poner("EH4ROH ");
         break;
-      }
+      case '5':
+        poner(seseo);
+        poner("IY4NKOH ");
+        break;
+      case '1':
+      case '2':
+      case '3':
+      case '4':
+      case '6':
+      case '7':
+      case '8':
+      case '9': poner(DIGITO[c - '0']); break;
+
+      case '\xC3':
+        {
+          const uint8_t b = txt[i + 1];
+          if (!b) break;  // UTF-8 cortado
+          const int t = tilde(b);
+          if (t >= 0) poner(VOCAL_TILDE[t]);
+          else if ((b | 0x20) == 0xB1) poner("NIY");  // Ñ
+          else if ((b | 0x20) == 0xBC) poner("UW");   // Ü
+          i++;
+          break;
+        }
     }
     if (actual == acento) poner("4");
   }
 
   fonema[n] = 0;
-  return entra;
+  return entra && completo;
 }
