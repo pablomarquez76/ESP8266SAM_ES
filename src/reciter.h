@@ -139,7 +139,7 @@ bool textoAFonemas(const char* txt, char* fonema) {
   static const size_t max = 256;
   static const char* const VOCAL_TILDE[] = { "AA4", "EH4", "IY4", "OH4", "UW4" };
   static const char* const DIGITO[] = {
-    nullptr, "UW4NOH ", "DHOH4S ", "TTREH4S ", "KUWAA4TTROH ",
+    nullptr, "UW4NOH ", "DHOH4S ", "TTAXDXEHS ", "KUWAA4TTAXDXOH ",
     nullptr, "SEH4IYS ", "SIYEH4TTEH ", "OH4CHOH ", "NUWEH4VEH "
   };
 
@@ -205,16 +205,27 @@ bool textoAFonemas(const char* txt, char* fonema) {
           break;
         }
 
-      case ' ': poner(sig == 'R' ? " R" : " "); break;
-      case 'S': poner(sig == 'R' ? "SR" : "S"); break;
-      case 'N': poner(sig == 'R' ? "NR" : "N"); break;
-      case 'R': poner(i == 0 ? "RR" : "R"); break;
+      case ' ': poner(" "); break;
+      case 'S': poner("S"); break;
+      case 'N': poner("N"); break;
+      case 'R':
+        {
+          const char ant = i ? mayus(txt[i - 1]) : ' ';
+          if (sig == 'R' || finPalabra(ant) || strchr("NLS", ant)) {
+            poner("DXAX");  // vibrante: "rr"
+            if (sig == 'R') i++;
+          } else {
+            if (strchr("BCDFGKPT", ant)) poner("AX");  // pra, tre, cri...
+            poner("DX");                               // vibrante simple
+          }
+          break;
+        }
 
       case 'L':
         if (sig == 'L') {
           poner(yeismo);
           i++;
-        } else poner(sig == 'R' ? "LR" : "L");
+        } else poner("L");
         break;
 
       case 'C':
