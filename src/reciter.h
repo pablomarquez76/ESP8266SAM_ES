@@ -185,7 +185,7 @@ bool textoAFonemas(const char* txt, char* fonema) {
       case 'D': poner("DH"); break;
       case 'T': poner("TT"); break;
       case 'X': poner("KS"); break;
-      case 'J': poner("/H"); break;
+      case 'J': poner("/X"); break;
       case 'Z': poner(seseo); break;
 
       case 'B':
@@ -237,7 +237,7 @@ bool textoAFonemas(const char* txt, char* fonema) {
         break;
 
       case 'G':
-        if (sigueEI(txt + i + 1)) poner("/H");
+        if (sigueEI(txt + i + 1)) poner("/X");
         else {
           poner("G");
           if (sig == 'U' && sigueEI(txt + i + 2)) i++;  // U muda
