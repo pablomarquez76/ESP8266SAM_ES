@@ -110,13 +110,6 @@ static bool expandirLetras(const char* txt, char* out, size_t max) {
       nombre = NOMBRE[c - 'A'];
       if (c == 'V' && regionN == 1) nombre = "uve";
       if (c == 'W' && regionN == 1) nombre = "uve doble";
-      if (c == 'Y') {
-        // Seguida de otra palabra es la conjunción ("vos y yo").
-        // Se deletrea si no le sigue ninguna ("la y", "x, y, z").
-        size_t j = i + 1;
-        while (txt[j] == ' ') j++;
-        if (finPalabra(txt[j])) nombre = "i griega";
-      }
     }
 
     const char* origen = nombre ? nombre : txt + i;
