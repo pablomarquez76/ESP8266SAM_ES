@@ -132,7 +132,7 @@ bool textoAFonemas(const char* txt, char* fonema) {
   static const size_t max = 256;
   static const char* const VOCAL_TILDE[] = { "AA4", "EH4", "IY4", "OH4", "UW4" };
   static const char* const DIGITO[] = {
-    nullptr, "UW4NOH ", "DHOH4S ", "TTAXDXEHS ", "KUWAA4TTAXDXOH ",
+    nullptr, "UW4NOH ", "DHOH4S ", "TTREH4S ", "KUWAA4TTROH ",
     nullptr, "SEH4IYS ", "SIYEH4TTEH ", "OH4CHOH ", "NUWEH4VEH "
   };
 
@@ -208,7 +208,7 @@ bool textoAFonemas(const char* txt, char* fonema) {
             poner("DXAX");  // vibrante: "rr"
             if (sig == 'R') i++;
           } else {
-            poner("AXDX");                               // vibrante simple
+            poner("R");  // vibrante simple
           }
           break;
         }
