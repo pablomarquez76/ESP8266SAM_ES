@@ -14,7 +14,7 @@ If you have an audio amplifier and an ESP32 you can use this library alone just 
 
 Otherwise, if you want to use an audio output device compatible with ESP8266Audio you will need:
 1. The ESP8266Audio library installed in your Arduino/libraries folder.
-2. An audio output device compatible with ESP8266Audio. The devices and their connection are well described in its readme.
+2. An audio output device compatible with ESP8266Audio. The devices and their connections are well described in its readme.
 
 Then in your code instantiate an AudioOutput object, ->begin() it, and then simply create the SAM object and call Say().
 
