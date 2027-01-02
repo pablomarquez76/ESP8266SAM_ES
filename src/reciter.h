@@ -208,8 +208,7 @@ bool textoAFonemas(const char* txt, char* fonema) {
             poner("DXAX");  // vibrante: "rr"
             if (sig == 'R') i++;
           } else {
-            if (strchr("BCDFGKPT", ant)) poner("AX");  // pra, tre, cri...
-            poner("DX");                               // vibrante simple
+            poner("AXDX");                               // vibrante simple
           }
           break;
         }
