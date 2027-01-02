@@ -10,9 +10,11 @@ This is a port, wrapper, and update of the reverse-engineered speech synthesizer
 This version has been reworked to generate full 8-bit speech formants as well as proper time-series waveforms.
 
 ## Usage
-If you have an audio amplifier you can use the library just by connecting it to the DAC output (pin 25) of your ESP32. Otherwise, if you want to use another audio output device compatible with ESP8266Audioo you will need:
-1. An audio output device compatible with ESP8266Audio. There are two described in its readme, and either the DAC or 1-transistor amplifier will work fine.
-2. The ESP8266Audio library installed in your Arduino/libraries folder ( git clone https://github.com/earlephilhower/ESP8266Audio )
+If you have an audio amplifier and an ESP32 you can use this library alone just by connecting it to the DAC output (pin 25) of the ESP32. 
+
+Otherwise, if you want to use an audio output device compatible with ESP8266Audio you will need:
+1. The ESP8266Audio library installed in your Arduino/libraries folder.
+2. An audio output device compatible with ESP8266Audio. The devices and their connection are well described in its readme.
 
 Then in your code instantiate an AudioOutput object, ->begin() it, and then simply create the SAM object and call Say().
 
